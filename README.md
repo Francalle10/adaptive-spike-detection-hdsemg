@@ -1,5 +1,6 @@
-# adaptive-spike-detection-hdsemg
-Bachelor thesis: adaptive spike detection for wearable neural interfaces (DTU)
+Bachelor thesis: 
+Adaptive algorithms for wearable
+neural interfaces (DTU)
 # Adaptive Spike Detection for HD-sEMG
 
 Bachelor thesis project investigating adaptive post-IPT spike-detection algorithms for wearable neural interfaces.
