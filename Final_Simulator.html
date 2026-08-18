@@ -1,0 +1,637 @@
+<svg style="display:none"></svg>
+<div id="app">
+<style>
+  :root{
+    --bg:#FFFFFF;--panel:#F4F1F8;--line:#DCD3EC;--ink:#1A1A1A;--dim:#6B6B6B;--faint:#9A9AA5;
+    --purple:#7A3FBF;--green:#2FA84F;--orange:#E8820C;--black:#1A1A1A;
+    --red:#D64545;--blue:#3B6FB0;--grid:#EDE8F4;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  #app{font-family:var(--sans);background:var(--bg);color:var(--ink);padding:16px;min-height:100%;line-height:1.4}
+  .head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:2px}
+  .head h1{font-size:16px;font-weight:700;margin:0;color:var(--purple)}
+  .head .sub{font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .head .tag{margin-left:auto;font-size:10.5px;color:var(--faint);font-family:var(--mono);border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+  .layout{display:grid;grid-template-columns:270px 1fr;gap:14px;margin-top:12px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 13px}
+  .panel h2{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--purple);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+  .panel h2::before{content:"";width:6px;height:6px;background:var(--purple);border-radius:50%}
+  .panel+.panel{margin-top:11px}
+  .ctrl{margin-bottom:11px}.ctrl:last-child{margin-bottom:0}
+  .ctrl label{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px}
+  .ctrl label .val{font-family:var(--mono);color:var(--purple);font-size:11px;font-weight:600}
+  input[type=range]{width:100%;height:3px;-webkit-appearance:none;appearance:none;background:var(--line);border-radius:2px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--purple);cursor:pointer;border:2px solid var(--bg)}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--purple);cursor:pointer;border:2px solid var(--bg)}
+  .hint{font-size:9.5px;color:var(--faint);font-family:var(--mono);margin-top:2px}
+  select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font-size:11.5px;font-family:var(--sans);cursor:pointer}
+  .btns{display:flex;gap:7px;margin-top:2px}
+  button{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:.12s}
+  button:hover{background:#EFEAF7;border-color:var(--purple)}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+  button.primary:hover{background:#8B4FD0}
+  button.active{border-color:var(--purple);color:var(--purple)}
+  .stage{display:flex;flex-direction:column;gap:11px;min-width:0}
+  canvas{width:100%;display:block;border-radius:6px;background:var(--bg)}
+  .cv{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .cv .cap{font-size:11px;color:var(--ink);font-weight:600;margin:0 0 7px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  .cv .cap .leg{font-size:9.5px;color:var(--dim);font-family:var(--mono);font-weight:400;display:flex;gap:11px;flex-wrap:wrap}
+  .cv .cap .leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+  .diag{font-family:var(--mono);font-size:10.5px;display:flex;gap:16px;flex-wrap:wrap;padding:0 2px}
+  .kv{display:flex;flex-direction:column}.kv .k{color:var(--faint);font-size:9px;text-transform:uppercase;letter-spacing:.5px}.kv .v{color:var(--ink);font-size:12px;font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .mc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 11px}
+  .mc.win{border-color:var(--purple);border-width:2px}
+  .mc .nm{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);margin-bottom:7px;font-weight:700;display:flex;align-items:center;gap:5px}
+  .mc .dot{width:8px;height:8px;border-radius:2px;flex:none}
+  .mr{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;padding:2px 0;border-bottom:1px solid var(--grid)}
+  .mr:last-child{border-bottom:none}.mr span:first-child{color:var(--faint)}
+  .mr .big{font-size:14px;font-weight:700}
+  .hi{color:var(--green)}.mid{color:var(--orange)}.lo{color:var(--red)}
+  .cost{color:var(--purple);font-weight:700}
+  .note{font-size:10px;color:var(--dim);font-family:var(--mono);padding:2px 2px 0;line-height:1.5}
+</style>
+
+<div class="head">
+  <h1>Joint IPT Simulator</h1>
+  <span class="sub">wrist-driven · adaptive spike detection · Page-Hinkley triggered</span>
+  <span class="tag">HD-sEMG / CKC thesis</span>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="panel">
+      <h2>Wrist movement</h2>
+      <div class="ctrl"><label>Amplitude <span class="val" id="vAmp">40°</span></label>
+        <input type="range" id="amp" min="0" max="80" value="40" step="1">
+        <div class="hint">functional ±40 · anatomical max ±70–80</div></div>
+      <div class="ctrl"><label>Angular velocity <span class="val" id="vVel">120°/s</span></label>
+        <input type="range" id="vel" min="10" max="320" value="120" step="5">
+        <div class="hint">slow 10–120 · fast up to 320°/s</div></div>
+      <div class="ctrl"><label>Profile</label>
+        <select id="profile">
+          <option value="sine">Sine — cyclic F/E</option>
+          <option value="triangle">Triangle — constant velocity</option>
+          <option value="fast">Fast cycling</option>
+          <option value="isometric">Isometric hold</option>
+        </select></div>
+    </div>
+
+    <div class="panel">
+      <h2>Firing rate</h2>
+      <div class="ctrl"><label>Rate amplitude <span class="val" id="vRateAmp">40°</span></label>
+        <input type="range" id="rate_amp" min="0" max="80" value="40" step="1">
+        <div class="hint">drive strength (own control)</div></div>
+      <div class="ctrl"><label>Rate velocity <span class="val" id="vRateVel">120°/s</span></label>
+        <input type="range" id="rate_vel" min="10" max="320" value="120" step="5">
+        <div class="hint">how fast the rate cycles</div></div>
+      <div class="ctrl"><label>Rate profile</label>
+        <select id="rate_profile">
+          <option value="sine">Sine</option>
+          <option value="triangle">Triangle</option>
+          <option value="fast">Fast cycling</option>
+          <option value="isometric">Constant</option>
+        </select></div>
+      <div class="hint">7–25 Hz · decoupled from wrist angle</div>
+    </div>
+
+    <div class="panel">
+      <h2>IPT generation</h2>
+      <div class="ctrl"><label>Motor units</label>
+        <select id="nmu">
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="10" selected>10 (default)</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50">50</option>
+          <option value="75">75</option>
+          <option value="100">100</option>
+        </select>
+        <div class="hint">MU #1 = detection target · rest = interference</div></div>
+      <div class="ctrl"><label>SNR <span class="val" id="vSnr">6 dB</span></label>
+        <input type="range" id="snr" min="-6" max="20" value="6" step="1"></div>
+      <div class="ctrl"><label>Spike σ <span class="val" id="vSig">1.2 ms</span></label>
+        <input type="range" id="sig" min="0.5" max="3" value="1.2" step="0.1"></div>
+      <div class="ctrl"><label>Peak jitter <span class="val" id="vJit">0.15</span></label>
+        <input type="range" id="jit" min="0" max="0.4" value="0.15" step="0.02"></div>
+      <div class="ctrl"><label>MU2 interference <span class="val" id="vMu2">0.10×</span></label>
+        <input type="range" id="mu2" min="0" max="0.3" value="0.1" step="0.02"></div>
+      <div class="hint">Gaussian kernel · fs = 2048 Hz · ground truth kept</div>
+    </div>
+
+    <div class="panel">
+      <h2>Detector</h2>
+      <div class="ctrl"><label>Window <span class="val" id="vWin">128 smp</span></label>
+        <input type="range" id="win" min="64" max="512" value="128" step="1">
+        <div class="hint" id="winMs">62.5 ms</div></div>
+      <div class="ctrl"><label>Threshold α <span class="val" id="vAlpha">0.50</span></label>
+        <input type="range" id="alpha" min="0.2" max="0.8" value="0.5" step="0.05"></div>
+      <div class="ctrl"><label>Memory w₁ <span class="val" id="vMem">5</span></label>
+        <input type="range" id="mem" min="1" max="20" value="5" step="1"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Page-Hinkley trigger</h2>
+      <div class="ctrl"><label>δ tolerance <span class="val" id="vDelta">0.020</span></label>
+        <input type="range" id="delta" min="0" max="0.1" value="0.02" step="0.005"></div>
+      <div class="ctrl"><label>λ threshold <span class="val" id="vLam">0.50</span></label>
+        <input type="range" id="lam" min="0.05" max="2" value="0.5" step="0.05">
+        <div class="hint">↑λ = fewer recalibrations, cheaper</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Signal</h2>
+      <div class="ctrl"><label>Duration <span class="val" id="vDur">12 s</span></label>
+        <input type="range" id="dur" min="4" max="30" value="12" step="1"></div>
+      <div class="btns" style="margin-bottom:7px">
+        <button id="play" class="primary">▶ Run live</button>
+        <button id="seed">↻ Seed</button>
+      </div>
+      <div class="btns">
+        <button data-pre="slow">Slow</button>
+        <button data-pre="fast">Fast+extreme</button>
+        <button data-pre="noisy">Low SNR</button>
+      </div>
+      <div class="btns" style="margin-top:7px">
+        <button id="saveJson">⇩ Save dataset (JSON)</button>
+      </div>
+      <div class="btns" style="margin-top:7px">
+        <button id="loadBtn">⇧ Load dataset</button>
+        <input type="file" id="loadJson" accept="application/json" style="display:none">
+      </div>
+      <div class="hint" id="ioStatus" style="margin-top:5px"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="diag">
+      <div class="kv"><span class="k">angle</span><span class="v" id="dAng">—</span></div>
+      <div class="kv"><span class="k">ang.vel</span><span class="v" id="dVel">—</span></div>
+      <div class="kv"><span class="k">firing rate</span><span class="v" id="dFr">—</span></div>
+      <div class="kv"><span class="k">envelope</span><span class="v" id="dEnv">—</span></div>
+      <div class="kv"><span class="k">t</span><span class="v" id="dT">—</span></div>
+    </div>
+
+    <div class="cv">
+      <div class="cap">Wrist movement → firing rate
+        <span class="leg"><span><i style="background:var(--orange)"></i>angle</span><span><i style="background:var(--purple)"></i>firing rate</span></span></div>
+      <canvas id="cvKin" height="230"></canvas>
+    </div>
+
+    <div class="cv">
+      <div class="cap">IPT train generation — spike raster (one row per motor unit)
+        <span class="leg"><span><i style="background:var(--purple)"></i>MU #1 (target)</span><span><i style="background:var(--faint)"></i>interference MUs</span></span></div>
+      <canvas id="cvRaster" height="260"></canvas>
+    </div>
+
+    <div class="cv">
+      <div class="cap">IPT + Page-Hinkley detection
+        <span class="leg"><span><i style="background:var(--orange)"></i>envelope</span><span><i style="background:var(--green)"></i>true positive</span><span><i style="background:var(--red)"></i>false positive</span><span><i style="background:var(--purple)"></i>false negative / recalibration trigger</span></span></div>
+      <canvas id="cvIpt" height="180"></canvas>
+    </div>
+
+    <div class="cards" id="cards"></div>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  const FS=2048, CALIB=1.0, ROM_MAX=80, RATE_BASE=7, RATE_PEAK=25;
+  const $=id=>document.getElementById(id);
+  let seed=7;
+  function rng(){seed=(seed*1664525+1013904223)&0xffffffff;return ((seed>>>0)/4294967296);}
+  function gauss(){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function expo(l){return -Math.log(Math.max(1e-9,rng()))/l;}
+
+  const P={amp:40,vel:120,profile:'sine',
+           rate_amp:40,rate_vel:120,rate_profile:'sine',
+           nmu:10,snr:6,sig:1.2,jit:0.15,mu2:0.1,
+           win:128,alpha:0.5,mem:5,delta:0.02,lam:0.5,dur:12};
+
+  // ---- movement profiles (start 0, dip DOWN to -amp, back to 0 neutral) ----
+  function osc(t,amp,vel,profile){
+    const period=Math.max(0.2, 2*(2*amp)/Math.max(vel,1e-6));
+    const ph=(t%period)/period;   // 0..1
+    switch(profile){
+      case 'sine':      // smooth downward hump: 0 -> -amp -> 0
+        return -amp*0.5*(1-Math.cos(2*Math.PI*ph));
+      case 'triangle':  // linear down then up: 0 -> -amp -> 0
+        return -amp*(ph<0.5 ? 2*ph : 2-2*ph);
+      case 'fast':      // faster downward humps
+        return -amp*0.5*(1-Math.cos(2*Math.PI*ph*3));
+      default: return 0;
+    }
+  }
+  // ---- wrist movement (signed angle) ----
+  function angle(t,total){return osc(t,P.amp,P.vel,P.profile);}
+  function angVel(t,total){const d=0.005;return (angle(t+d,total)-angle(t-d,total))/(2*d);}
+  function drive(t,total){return Math.min(1,Math.abs(angle(t,total))/ROM_MAX);}   // 0..1, from angle
+  // ---- firing rate: INDEPENDENT of angle (own amp/vel/profile) ----
+  function rateDrive(t,total){return Math.min(1,Math.abs(osc(t,P.rate_amp,P.rate_vel,P.rate_profile))/ROM_MAX);}
+  function rate(t,total){return RATE_BASE+(RATE_PEAK-RATE_BASE)*rateDrive(t,total);}  // >0 always
+  // ---- spike amplitude envelope: still driven by wrist movement ----
+  function env(t,total){return 0.6+0.9*drive(t,total);}                            // >0 always
+
+  // ---- generation (ground truth kept; N independent motor units) ----
+  let SIM=null;
+  function generate(total){
+    const datasetSeed=seed;
+    const N=Math.round(total*FS);
+    const sig=P.sig/1000*FS, half=Math.ceil(sig*4);
+    const nmu=Math.max(1,P.nmu|0);
+    const ipt=new Float32Array(N);
+    const ipts=Array.from({length:nmu},()=>new Float32Array(N));
+    const trains=[];           // per-MU spike-time arrays (samples)
+    const refr=0.02;
+
+    for(let m=0;m<nmu;m++){
+      // MU #0 is the target (full amplitude); others are interference (scaled)
+      const isTarget = (m===0);
+      const muScale = isTarget ? 1.0 : P.mu2*(0.6+0.8*rng());  // varied interference
+      const rateScale = isTarget ? 1.0 : (0.7+0.6*rng());       // slightly different rates
+      const phase = isTarget ? 0 : rng()*0.5;                   // desync interferers
+      const ts=[];
+      let t=phase;
+      while(t<total){
+        const isi=Math.max(refr,expo(rate(t,total)*rateScale));
+        t+=isi; if(t>=total)break;
+        const idx=Math.round(t*FS);
+        if(idx>1&&idx<N-1)ts.push(idx);
+      }
+      // place kernels
+      for(const idx of ts){
+        const e=env(idx/FS,total);
+        let amp=muScale*e*(1+P.jit*gauss()); if(amp<0.02)amp=0.02;
+        const lo=Math.max(0,idx-half), hi=Math.min(N,idx+half+1);
+        for(let j=lo;j<hi;j++){
+          const k=j-idx;
+          const value=amp*Math.exp(-(k*k)/(2*sig*sig));
+          ipts[m][j]+=value;
+          ipt[j]+=value;
+        }
+      }
+      trains.push(ts);
+    }
+
+    // additive background noise from SNR
+    const backgroundNoise=new Float32Array(N);
+    const ns=Math.pow(10,-P.snr/20)*0.35;
+    for(let i=0;i<N;i++){
+      const value=ns*Math.abs(gauss());
+      backgroundNoise[i]=value;
+      ipt[i]+=value;
+    }
+
+    // ground truth for scoring = target MU (#0)
+    const truth=trains[0].filter(i=>i>FS);
+    SIM={ipt,ipts,backgroundNoise,truth,trains,N,total,nmu,params:{...P},seed:datasetSeed};
+    return SIM;
+  }
+
+  // ---- peaks / kmeans ----
+  function peaks(ipt,lo,hi,md){const pk=[];
+    for(let i=Math.max(1,lo);i<Math.min(ipt.length-1,hi);i++){
+      if(ipt[i]>ipt[i-1]&&ipt[i]>=ipt[i+1]){
+        if(pk.length&&i-pk[pk.length-1]<md){if(ipt[i]>ipt[pk[pk.length-1]])pk[pk.length-1]=i;}else pk.push(i);}}
+    return pk;}
+  function km2(a){if(a.length<2)return null;let lo=Math.min(...a),hi=Math.max(...a);if(hi-lo<1e-9)return null;
+    let c0=lo,c1=hi;for(let it=0;it<20;it++){let s0=0,n0=0,s1=0,n1=0;
+      for(const v of a){if(Math.abs(v-c0)<=Math.abs(v-c1)){s0+=v;n0++;}else{s1+=v;n1++;}}
+      const a0=n0?s0/n0:c0,a1=n1?s1/n1:c1;if(Math.abs(a0-c0)<1e-9&&Math.abs(a1-c1)<1e-9){c0=a0;c1=a1;break;}c0=a0;c1=a1;}
+    return {b:Math.min(c0,c1),s:Math.max(c0,c1)};}
+  function initC(ipt,md){const pk=peaks(ipt,0,Math.round(CALIB*FS),md);return km2(pk.map(i=>ipt[i]));}
+
+  // ---- detectors (all k=2). return {det, recals} ----
+  function dStatic(ipt,md){const init=initC(ipt,md);if(!init)return {det:[],rc:1};
+    const thr=(init.b+init.s)/2,calib=Math.round(CALIB*FS),pk=peaks(ipt,calib,ipt.length,md);
+    return {det:pk.filter(i=>ipt[i]>thr),rc:1};}
+
+  function dAthr(ipt,md){const init=initC(ipt,md);if(!init)return {det:[],rc:1,track:[]};
+    let b=init.b,s=init.s;const calib=Math.round(CALIB*FS),det=[],track=[];
+    for(let x=calib;x<ipt.length;x+=P.win){const e=Math.min(x+P.win,ipt.length),pk=peaks(ipt,x,e,md);
+      const thr=b+P.alpha*(s-b);track.push([x/FS,thr]);if(!pk.length)continue;
+      const amp=pk.map(i=>ipt[i]),bl=[],sp=[];
+      pk.forEach((i,k)=>{if(amp[k]>thr){det.push(i);sp.push(amp[k]);}else bl.push(amp[k]);});
+      if(bl.length){const m=bl.reduce((a,c)=>a+c,0)/bl.length;b=(P.mem*b+bl.length*m)/(P.mem+bl.length);}
+      if(sp.length){const m=sp.reduce((a,c)=>a+c,0)/sp.length;s=(P.mem*s+sp.length*m)/(P.mem+sp.length);}
+      if(b>=s){const mid=(b+s)/2;b=mid-1e-9;s=mid+1e-9;}}
+    return {det,rc:1,track};}
+
+  function dKm(ipt,md){const init=initC(ipt,md);if(!init)return {det:[],rc:1};
+    let b=init.b,s=init.s;const calib=Math.round(CALIB*FS),det=[];let rc=1;
+    for(let x=calib;x<ipt.length;x+=P.win){const e=Math.min(x+P.win,ipt.length),pk=peaks(ipt,x,e,md);
+      if(!pk.length)continue;const amp=pk.map(i=>ipt[i]),r=km2(amp);
+      if(r){rc++;const nsp=amp.filter(v=>Math.abs(v-r.s)<Math.abs(v-r.b)).length;
+        if(nsp>0){b=(P.mem*b+nsp*r.b)/(P.mem+nsp);s=(P.mem*s+nsp*r.s)/(P.mem+nsp);}}
+      pk.forEach((i,k)=>{if(Math.abs(amp[k]-s)<Math.abs(amp[k]-b))det.push(i);});}
+    return {det,rc};}
+
+  function dPH(ipt,md){const init=initC(ipt,md);if(!init)return {det:[],rc:1,trig:[],track:[]};
+    let b=init.b,s=init.s;const calib=Math.round(CALIB*FS),det=[],trig=[],track=[];let rc=1;
+    let phMean=0,phN=0,phSum=0,phMin=0;
+    for(let x=calib;x<ipt.length;x+=P.win){const e=Math.min(x+P.win,ipt.length),pk=peaks(ipt,x,e,md);
+      if(!pk.length){continue;}
+      const amp=pk.map(i=>ipt[i]),xv=amp.reduce((a,c)=>a+c,0)/amp.length;
+      phN++;phMean+=(xv-phMean)/phN;phSum+=xv-phMean-P.delta;phMin=Math.min(phMin,phSum);
+      const drift=(phSum-phMin)>P.lam;
+      const thr=b+P.alpha*(s-b);track.push([x/FS,thr]);
+      pk.forEach((i,k)=>{if(amp[k]>thr)det.push(i);});
+      if(drift){
+        const clo=Math.max(calib,x-FS),chi=Math.min(ipt.length,e),cpk=peaks(ipt,clo,chi,md);
+        const r=cpk.length>=2?km2(cpk.map(i=>ipt[i])):null;
+        if(r){b=r.b;s=r.s;rc++;trig.push(x/FS);}
+        phMean=xv;phN=1;phSum=0;phMin=0;
+      }else{
+        const bl=[],sp=[];amp.forEach(v=>{if(v>thr)sp.push(v);else bl.push(v);});
+        if(bl.length){const m=bl.reduce((a,c)=>a+c,0)/bl.length;b=(P.mem*b+bl.length*m)/(P.mem+bl.length);}
+        if(sp.length){const m=sp.reduce((a,c)=>a+c,0)/sp.length;s=(P.mem*s+sp.length*m)/(P.mem+sp.length);}
+        if(b>=s){const mid=(b+s)/2;b=mid-1e-9;s=mid+1e-9;}}}
+    return {det,rc,trig,track};}
+
+  function score(ref,det,tol){const used=new Array(det.length).fill(false);let TP=0;
+    const tp=new Set(),rm=new Set();
+    for(const r of ref){let best=-1,bd=1e9;
+      for(let j=0;j<det.length;j++){if(used[j])continue;const d=Math.abs(det[j]-r);if(d<=tol&&d<bd){bd=d;best=j;}}
+      if(best>=0){used[best]=true;TP++;tp.add(det[best]);rm.add(r);}}
+    const FP=det.length-TP,FN=ref.length-TP;
+    return {TP,FP,FN,roa:(TP+FP+FN)?TP/(TP+FP+FN):0,sens:(TP+FN)?TP/(TP+FN):0,prec:(TP+FP)?TP/(TP+FP):0,tp,rm};}
+
+  function fit(cv,h){const r=window.devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=h*r;
+    const ctx=cv.getContext('2d');ctx.setTransform(r,0,0,r,0,0);return {ctx,W:cv.clientWidth,H:h};}
+
+  let DET=null;
+  function recompute(){
+    generate(P.dur);
+    const md=Math.round(0.02*FS),calib=Math.round(CALIB*FS),ref=SIM.truth.filter(i=>i>=calib),tol=Math.round(0.001*FS)+1;
+    const st=dStatic(SIM.ipt,md),at=dAthr(SIM.ipt,md),km=dKm(SIM.ipt,md),ph=dPH(SIM.ipt,md);
+    DET={
+      ref,
+      static:{...st,sc:score(ref,st.det.filter(i=>i>=calib),tol)},
+      athr:{...at,sc:score(ref,at.det.filter(i=>i>=calib),tol)},
+      km:{...km,sc:score(ref,km.det.filter(i=>i>=calib),tol)},
+      ph:{...ph,sc:score(ref,ph.det.filter(i=>i>=calib),tol)},
+    };
+    renderCards();
+  }
+
+  function drawKin(tNow){
+    const {ctx,W,H}=fit($('cvKin'),230);ctx.clearRect(0,0,W,H);
+    const total=SIM.total,tEnd=tNow==null?total:tNow;
+    const ML=48, MB=26, MT=8, MR=8;
+    const plotW=W-ML-MR, plotH=H-MT-MB;
+    const topY=MT+2;                       // 0 deg neutral at the TOP
+    const usable=plotH-4;                  // downward span
+    const AXIS_MAX=80;                     // FIXED full-scale (anatomical max) so amplitudes are comparable
+    const yOfDeg=deg=>topY + (deg/AXIS_MAX)*usable;
+    const xOf=t=>ML + t/total*plotW;
+    // frame
+    ctx.strokeStyle=getCss('--grid');ctx.lineWidth=1;ctx.strokeRect(ML,MT,plotW,plotH);
+    // horizontal gridlines + labels every 20 deg (0,20,40,60,80)
+    ctx.font='9px monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let deg=0;deg<=AXIS_MAX;deg+=20){const y=yOfDeg(deg);
+      ctx.strokeStyle=(deg===0)?'#E0D8EC':getCss('--grid');
+      ctx.beginPath();ctx.moveTo(ML,y);ctx.lineTo(ML+plotW,y);ctx.stroke();
+      ctx.fillStyle=getCss('--orange');ctx.fillText(deg+'\u00b0',ML-6,y);}
+    ctx.textBaseline='alphabetic';
+    // angle trace (orange): |angle| grows DOWNWARD from 0, on the fixed 0..80 scale
+    ctx.strokeStyle=getCss('--orange');ctx.lineWidth=1.8;ctx.beginPath();
+    for(let px=0;px<=plotW;px++){const t=px/plotW*total;
+      const mag=Math.min(AXIS_MAX,Math.abs(angle(t,total)));
+      const y=yOfDeg(mag);
+      px?ctx.lineTo(ML+px,y):ctx.moveTo(ML+px,y);}ctx.stroke();
+    // firing rate trace (purple), independent — drawn against its own 0..1 span
+    ctx.strokeStyle=getCss('--purple');ctx.lineWidth=1.3;ctx.globalAlpha=0.8;ctx.beginPath();
+    for(let px=0;px<=plotW;px++){const t=px/plotW*total;
+      const rmag=(rate(t,total)-RATE_BASE)/(RATE_PEAK-RATE_BASE);  // 0..1
+      const y=topY + rmag*usable;
+      px?ctx.lineTo(ML+px,y):ctx.moveTo(ML+px,y);}ctx.stroke();ctx.globalAlpha=1;
+    // time axis OUTSIDE in the bottom margin
+    ctx.fillStyle=getCss('--faint');ctx.font='9px monospace';ctx.textAlign='center';
+    const nticks=Math.min(12,Math.max(4,Math.round(total)));
+    for(let i=0;i<=nticks;i++){const tv=i/nticks*total,x=xOf(tv);
+      ctx.strokeStyle=getCss('--grid');ctx.beginPath();ctx.moveTo(x,MT+plotH);ctx.lineTo(x,MT+plotH+4);ctx.stroke();
+      ctx.fillText(tv.toFixed(0),x,MT+plotH+15);}
+    ctx.fillText('time (s)',ML+plotW/2,H-1);
+    ctx.textAlign='left';
+    // playhead
+    if(tNow!=null){const x=xOf(tNow);ctx.strokeStyle=getCss('--purple');ctx.setLineDash([2,2]);
+      ctx.beginPath();ctx.moveTo(x,MT);ctx.lineTo(x,MT+plotH);ctx.stroke();ctx.setLineDash([]);}
+  }
+
+  function drawRaster(tNow){
+    const {ctx,W,H}=fit($('cvRaster'),260);ctx.clearRect(0,0,W,H);
+    if(!SIM||!SIM.trains){return;}
+    const total=SIM.total,nmu=SIM.trains.length,tEnd=tNow==null?total:tNow;
+    // margins: left for MU labels (outside), bottom for time axis, top small
+    const ML=44, MB=26, MT=6, MR=8;
+    const plotW=W-ML-MR, plotH=H-MT-MB;
+    const rh=plotH/Math.max(1,nmu);
+    const xOf=tt=>ML + tt/total*plotW;
+    // plot frame
+    ctx.strokeStyle=getCss('--grid');ctx.lineWidth=1;
+    ctx.strokeRect(ML,MT,plotW,plotH);
+    // spike ticks
+    for(let m=0;m<nmu;m++){
+      // row 0 (MU1 target) at the BOTTOM so it sits next to the IPT plot below
+      const row=nmu-1-m;
+      const y=MT+row*rh+rh*0.5;
+      const isTarget=(m===0);
+      ctx.strokeStyle=isTarget?getCss('--purple'):getCss('--faint');
+      ctx.globalAlpha=isTarget?0.95:(nmu>40?0.4:0.6);
+      ctx.lineWidth=isTarget?1.4:0.8;
+      const tickH=Math.min(rh*0.40,7);
+      ctx.beginPath();
+      for(const idx of SIM.trains[m]){const tt=idx/FS;if(tt>tEnd)continue;const x=xOf(tt);
+        ctx.moveTo(x,y-tickH);ctx.lineTo(x,y+tickH);}
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    // MU labels OUTSIDE, in the left margin
+    ctx.font='9px monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+    const step=nmu<=16?1:Math.ceil(nmu/16);
+    for(let m=0;m<nmu;m+=step){
+      const row=nmu-1-m;const y=MT+row*rh+rh*0.5;
+      ctx.fillStyle=(m===0)?getCss('--purple'):getCss('--faint');
+      ctx.fillText('MU'+(m+1),ML-6,y);
+    }
+    ctx.textBaseline='alphabetic';
+    // time axis in the bottom margin
+    ctx.fillStyle=getCss('--faint');ctx.font='9px monospace';ctx.textAlign='center';
+    const nticks=Math.min(12,Math.max(4,Math.round(total)));
+    for(let i=0;i<=nticks;i++){const tv=i/nticks*total,x=xOf(tv);
+      ctx.strokeStyle=getCss('--grid');ctx.beginPath();ctx.moveTo(x,MT+plotH);ctx.lineTo(x,MT+plotH+4);ctx.stroke();
+      ctx.fillText(tv.toFixed(0),x,MT+plotH+15);}
+    ctx.fillText('time (s)',ML+plotW/2,H-1);
+    ctx.textAlign='left';
+    // playhead
+    if(tNow!=null){const x=xOf(tNow);ctx.strokeStyle=getCss('--purple');ctx.setLineDash([2,2]);
+      ctx.beginPath();ctx.moveTo(x,MT);ctx.lineTo(x,MT+plotH);ctx.stroke();ctx.setLineDash([]);}
+  }
+
+  function drawIpt(tNow){
+    const {ctx,W,H}=fit($('cvIpt'),180);ctx.clearRect(0,0,W,H);
+    const total=SIM.total,ipt=SIM.ipt,N=SIM.N,base=H-8;
+    let mx=0.01;for(let i=0;i<N;i+=7)if(ipt[i]>mx)mx=ipt[i];const sy=(base-14)/mx;const tEnd=tNow==null?total:tNow;
+    ctx.strokeStyle=getCss('--black');ctx.lineWidth=0.6;ctx.globalAlpha=0.7;ctx.beginPath();
+    for(let x=0;x<=W;x++){const i0=Math.floor(x/W*N),i1=Math.floor((x+1)/W*N);let pk=0;for(let i=i0;i<i1;i++)if(ipt[i]>pk)pk=ipt[i];const y=base-pk*sy;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.globalAlpha=1;
+    // envelope overlay
+    ctx.strokeStyle=getCss('--orange');ctx.lineWidth=1.4;ctx.beginPath();
+    for(let x=0;x<=W;x++){const t=x/W*total,y=base-env(t,total)*sy;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+    const xOf=i=>i/N*W;const sc=DET.ph.sc,det=DET.ph.det.filter(i=>i>=Math.round(CALIB*FS));
+    // triggers
+    for(const tg of DET.ph.trig){if(tg>tEnd)continue;const x=tg/total*W;ctx.strokeStyle=getCss('--purple');ctx.setLineDash([4,3]);ctx.globalAlpha=0.6;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+    // FN
+    ctx.fillStyle=getCss('--purple');
+    for(const r of DET.ref){if(r/FS>tEnd)continue;if(!sc.rm.has(r)){ctx.beginPath();ctx.arc(xOf(r),base-ipt[r]*sy-5,2.4,0,7);ctx.fill();}}
+    // TP/FP
+    for(const d of det){if(d/FS>tEnd)continue;const x=xOf(d),y=base-ipt[d]*sy;
+      if(sc.tp.has(d)){ctx.strokeStyle=getCss('--green');ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y-9);ctx.lineTo(x,y-2);ctx.stroke();}
+      else{ctx.strokeStyle=getCss('--red');ctx.lineWidth=1.3;const yy=y-6;ctx.beginPath();ctx.moveTo(x-3,yy-3);ctx.lineTo(x+3,yy+3);ctx.moveTo(x+3,yy-3);ctx.lineTo(x-3,yy+3);ctx.stroke();}}
+    const xc=xOf(FS);ctx.strokeStyle=getCss('--faint');ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(xc,0);ctx.lineTo(xc,H);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=getCss('--faint');ctx.font='9px monospace';ctx.fillText('calib',xc+3,11);
+    if(tNow!=null){const x=tNow/total*W;ctx.fillStyle='rgba(122,63,191,0.05)';ctx.fillRect(x,0,W-x,H);ctx.strokeStyle=getCss('--purple');ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  }
+
+  function getCss(v){return getComputedStyle(document.getElementById('app')).getPropertyValue(v).trim();}
+  function cls(v){return v>=0.85?'hi':v>=0.6?'mid':'lo';}
+  function renderCards(){
+    const defs=[['static','Static k=2',getCss('--blue')],['athr','Adaptive thresh',getCss('--orange')],
+      ['km','Adaptive k-means',getCss('--green')],['ph','Page-Hinkley',getCss('--purple')]];
+    const roas=defs.map(d=>DET[d[0]].sc.roa);const best=roas.reduce((bi,v,i)=>v>roas[bi]?i:bi,0);
+    $('cards').innerHTML=defs.map((d,i)=>{const D=DET[d[0]],sc=D.sc;
+      return `<div class="mc ${i===best?'win':''}"><div class="nm"><span class="dot" style="background:${d[2]}"></span>${d[1]}</div>
+        <div class="mr"><span>RoA</span><span class="big ${cls(sc.roa)}">${(sc.roa*100).toFixed(1)}%</span></div>
+        <div class="mr"><span>Sens</span><span>${(sc.sens*100).toFixed(1)}%</span></div>
+        <div class="mr"><span>Prec</span><span>${(sc.prec*100).toFixed(1)}%</span></div>
+        <div class="mr"><span>recal (cost)</span><span class="cost">${D.rc}</span></div></div>`;}).join('');
+    const ph=DET.ph,km=DET.km;
+    const save=km.rc>0?Math.round((1-ph.rc/km.rc)*100):0;
+    $('note').textContent=`Page-Hinkley used ${ph.rc} k=2 recalibrations vs adaptive k-means ${km.rc} `+
+      `(${save}% fewer), at RoA ${(ph.sc.roa*100).toFixed(1)}% vs ${(km.sc.roa*100).toFixed(1)}%. `+
+      `This cost-vs-accuracy tradeoff is the thesis result — sweep δ and λ to move along it.`;
+  }
+
+  // ---- playback ----
+  let raf=null,playing=false,t0=0;
+  function frame(ts){if(!t0)t0=ts;const el=(ts-t0)/1000,tN=Math.min(P.dur,el);
+    drawKin(tN);drawRaster(tN);drawIpt(tN);
+    $('dAng').textContent=angle(tN,P.dur).toFixed(1)+'°';
+    $('dVel').textContent=angVel(tN,P.dur).toFixed(0)+'°/s';
+    $('dFr').textContent=rate(tN,P.dur).toFixed(1)+' Hz';
+    $('dEnv').textContent=env(tN,P.dur).toFixed(2);
+    $('dT').textContent=tN.toFixed(2)+' s';
+    if(tN<P.dur&&playing)raf=requestAnimationFrame(frame);
+    else{playing=false;$('play').textContent='▶ Run live';$('play').classList.remove('active');drawKin(null);drawRaster(null);drawIpt(null);}}
+  function play(){if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Run live';$('play').classList.remove('active');drawKin(null);drawRaster(null);drawIpt(null);return;}
+    recompute();playing=true;t0=0;$('play').textContent='⏸ Pause';$('play').classList.add('active');raf=requestAnimationFrame(frame);}
+  function staticRender(){recompute();drawKin(null);drawRaster(null);drawIpt(null);
+    ['dAng','dVel','dFr','dEnv'].forEach(k=>$(k).textContent='—');$('dT').textContent=P.dur+' s';}
+
+  const bind=(id,key,out,f,int,after)=>{const el=$(id),o=$(out);
+    el.addEventListener('input',()=>{P[key]=int?parseInt(el.value):parseFloat(el.value);if(o)o.textContent=f(P[key]);if(after)after();if(!playing)staticRender();});};
+  bind('amp','amp','vAmp',v=>v+'°',1);bind('vel','vel','vVel',v=>v+'°/s',1);
+  bind('rate_amp','rate_amp','vRateAmp',v=>v+'°',1);bind('rate_vel','rate_vel','vRateVel',v=>v+'°/s',1);
+  bind('snr','snr','vSnr',v=>v+' dB',1);bind('sig','sig','vSig',v=>v.toFixed(1)+' ms');
+  bind('jit','jit','vJit',v=>v.toFixed(2));bind('mu2','mu2','vMu2',v=>v.toFixed(2)+'×');
+  bind('win','win','vWin',v=>v+' smp',1,()=>{$('winMs').textContent=(P.win/FS*1000).toFixed(1)+' ms';});
+  bind('alpha','alpha','vAlpha',v=>v.toFixed(2));bind('mem','mem','vMem',v=>''+v,1);
+  bind('delta','delta','vDelta',v=>v.toFixed(3));bind('lam','lam','vLam',v=>v.toFixed(2));
+  bind('dur','dur','vDur',v=>v+' s',1);
+  $('profile').addEventListener('change',e=>{P.profile=e.target.value;if(!playing)staticRender();});
+  $('rate_profile').addEventListener('change',e=>{P.rate_profile=e.target.value;if(!playing)staticRender();});
+  $('nmu').addEventListener('change',e=>{P.nmu=parseInt(e.target.value);if(!playing)staticRender();});
+
+  // ---- save exact dataset as JSON, loadable in Python ----
+  $('saveJson').addEventListener('click',()=>{
+    if(!SIM){staticRender();}
+    const data={
+      format:"joint_ipt_simulator_v2",
+      fs:FS,
+      duration_s:SIM.total,
+      n_samples:SIM.N,
+      n_motor_units:SIM.nmu,
+      target_mu:1,
+      seed:SIM.seed,
+      params:SIM.params,
+
+      // Exact IPT waveform for each MU: [n_motor_units][n_samples]
+      ipts:SIM.ipts.map(a=>Array.from(a)),
+
+      // Exact combined IPT currently used by the browser detectors
+      combined_ipt:Array.from(SIM.ipt),
+
+      // Exact additive background-noise realization used in combined_ipt
+      background_noise:Array.from(SIM.backgroundNoise),
+
+      // Exact true firing samples for each MU
+      firing_samples:SIM.trains.map(a=>Array.from(a)),
+
+      // MU #1 reference samples after the 1 s calibration interval
+      ground_truth_samples:Array.from(SIM.truth),
+
+      note:"ipts contains one exact IPT waveform per motor unit. combined_ipt is the exact signal used by the browser detectors. No IPT regeneration is required in Python."
+    };
+    const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;
+    a.download=`ipt_dataset_${SIM.nmu}mu_${SIM.total}s_seed${SIM.seed}.json`;
+    a.click();URL.revokeObjectURL(url);
+    $('ioStatus').textContent=`saved ${SIM.nmu} MU IPTs, ${SIM.N} samples each`;
+  });
+  $('loadBtn').addEventListener('click',()=>$('loadJson').click());
+  $('loadJson').addEventListener('change',ev=>{
+    const f=ev.target.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{try{
+      const d=JSON.parse(rd.result);
+      if(d.params){Object.assign(P,d.params);syncControls();}
+      // rebuild SIM from loaded trains (regenerate signal deterministically shaped by trains)
+      const total=d.duration_s||P.dur;const N=Math.round(total*FS);
+      const sig=P.sig/1000*FS,half=Math.ceil(sig*4);const ipt=new Float32Array(N);
+      const trains=d.spike_trains_samples.map(a=>a.slice());
+      for(let m=0;m<trains.length;m++){const isT=(m===0);const muScale=isT?1:P.mu2*0.9;
+        for(const idx of trains[m]){const e=env(idx/FS,total);let amp=muScale*e;if(amp<0.02)amp=0.02;
+          const lo=Math.max(0,idx-half),hi=Math.min(N,idx+half+1);
+          for(let j=lo;j<hi;j++){const k=j-idx;ipt[j]+=amp*Math.exp(-(k*k)/(2*sig*sig));}}}
+      const ns=Math.pow(10,-P.snr/20)*0.35;for(let i=0;i<N;i++)ipt[i]+=ns*Math.abs(gauss());
+      SIM={ipt,truth:trains[0].filter(i=>i>FS),trains,N,total,nmu:trains.length,params:{...P}};
+      const md=Math.round(0.02*FS),calib=Math.round(CALIB*FS),ref=SIM.truth.filter(i=>i>=calib),tol=Math.round(0.001*FS)+1;
+      const st=dStatic(SIM.ipt,md),at=dAthr(SIM.ipt,md),km=dKm(SIM.ipt,md),ph=dPH(SIM.ipt,md);
+      DET={ref,static:{...st,sc:score(ref,st.det.filter(i=>i>=calib),tol)},
+        athr:{...at,sc:score(ref,at.det.filter(i=>i>=calib),tol)},
+        km:{...km,sc:score(ref,km.det.filter(i=>i>=calib),tol)},
+        ph:{...ph,sc:score(ref,ph.det.filter(i=>i>=calib),tol)}};
+      renderCards();drawKin(null);drawRaster(null);drawIpt(null);
+      $('ioStatus').textContent=`loaded ${SIM.nmu} MUs, ${SIM.truth.length} target spikes`;
+    }catch(err){$('ioStatus').textContent='load failed: '+err.message;}};
+    rd.readAsText(f);
+  });
+  function syncControls(){
+    // reflect loaded params back into UI where ids match
+    [['amp','amp'],['vel','vel'],['rate_amp','rate_amp'],['rate_vel','rate_vel'],
+     ['snr','snr'],['sig','sig'],['jit','jit'],['mu2','mu2'],['win','win'],
+     ['alpha','alpha'],['mem','mem'],['delta','delta'],['lam','lam'],['dur','dur']].forEach(([id,k])=>{
+      const el=$(id);if(el&&P[k]!=null){el.value=P[k];}});
+    if($('nmu')&&P.nmu!=null)$('nmu').value=String(P.nmu);
+    if($('profile'))$('profile').value=P.profile;
+    if($('rate_profile'))$('rate_profile').value=P.rate_profile;
+  }
+  $('play').addEventListener('click',play);
+  $('seed').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9)+1;if(!playing)staticRender();});
+  document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{
+    const S=(id,k,v)=>{$(id).value=v;P[k]=v;$(id).dispatchEvent(new Event('input'));};
+    const p=b.dataset.pre;
+    if(p==='slow'){S('amp','amp',40);S('vel','vel',30);S('snr','snr',10);P.profile='sine';$('profile').value='sine';}
+    if(p==='fast'){S('amp','amp',75);S('vel','vel',300);S('snr','snr',6);P.profile='fast';$('profile').value='fast';}
+    if(p==='noisy'){S('amp','amp',60);S('vel','vel',120);S('snr','snr',0);P.profile='sine';$('profile').value='sine';}
+    staticRender();}));
+  window.addEventListener('resize',()=>{if(!playing)staticRender();});
+  staticRender();
+})();
+</script>
